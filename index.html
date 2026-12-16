@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dental HR · Cotizaciones</title>
+<meta name="claude:search" content="App de cotizaciones para un consultorio dental: se escribe el paciente y los servicios con cantidad y precio, y calcula el total en pesos dominicanos. Guarda un historial de cotizaciones y un catálogo de servicios con autocompletado, y genera la cotización en PDF. Diseño móvil con barra superior azul y morada y menú inferior.">
+<meta name="description" content="Sistema de cotizaciones dentales con historial, catálogo de servicios y PDF.">
+<meta name="theme-color" content="#1976a2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dental HR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#1976a2;--pur:#6b5b95;--grad:linear-gradient(135deg,#1976a2 0%,#6b5b95 100%);--bg:#f3f6fb;--card:#fff;--ink:#1a1d43;--mut:#667085;--line:#e5e7eb;--soft:#eef4fa;--ok:#059669;--bad:#d32f2f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#182031;--ink:#e8ecf5;--mut:#9aa4b8;--line:#2a3448;--soft:#1f2a3e}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{font:15px/1.5 'Poppins',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{width:100%;padding:11px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(25,118,162,.15)}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.hidden{display:none!important}
+
+/* Barra superior */
+.top{background:var(--grad);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 18px;position:sticky;top:0;z-index:20;box-shadow:0 4px 16px rgba(26,29,67,.18)}
+.top .in{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top svg{width:40px;height:40px;flex:none}
+.top h1{font-family:'Playfair Display',serif;font-size:24px;line-height:1.05}
+.top p{font-size:12px;opacity:.85}
+main{max-width:820px;margin:0 auto;padding:18px 16px}
+
+.card{background:var(--card);border-radius:18px;box-shadow:0 10px 40px rgba(26,29,67,.08);padding:22px;margin-bottom:16px}
+.st{font-size:16px;font-weight:700;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--soft);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.st small{font-weight:500;color:var(--mut);font-size:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f>span{font-weight:600;font-size:12.5px;color:var(--mut)}
+@media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}.card{padding:16px}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;font-weight:600;font-size:14.5px;transition:transform .15s,box-shadow .15s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.b-pri{background:var(--grad);color:#fff}
+.b-ok{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+.b-ghost{background:var(--soft);color:var(--ink)}
+.b-bad{background:#fdecec;color:var(--bad)}
+.b-block{width:100%}
+.btn svg{width:18px;height:18px}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="rgba(255,255,255,.18)"/><path transform="translate(6 4) scale(.82)" d="M20 8C12 8 8 14 8 21c0 7 4 10 5 17 1 8 2 18 7 18s5-14 12-14 7 14 12 14 6-10 7-18c1-7 5-10 5-17 0-7-4-13-12-13-5 0-8 3-12 3s-7-3-12-3z" fill="#fff"/></svg>
+  <div><h1>Dental HR</h1><p>Sistema de Cotización Dental</p></div>
+</div></header>
+
+<main>
+
+<!-- ============ NUEVA COTIZACIÓN ============ -->
+<style>
+.edit-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff7e0;color:#7a5800;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;font-weight:500}
+@media(prefers-color-scheme:dark){.edit-bar{background:#3a3018;color:#ffd77a}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 72px 130px 110px 44px;gap:10px;align-items:end;padding:12px 0;border-bottom:1px dashed var(--line);animation:inn .25s ease-out}
+.row:first-child{padding-top:0}
+.row .sub b{display:block;padding:12px 0;font-size:14px;text-align:right;white-space:nowrap}
+.rm{width:44px;height:46px;border-radius:10px;background:#fdecec;color:var(--bad);font-size:22px;line-height:1}
+@keyframes inn{from{opacity:0;transform:translateY(-6px)}}
+@media(max-width:640px){
+ .row{grid-template-columns:72px minmax(0,1fr) 44px;grid-template-areas:"nm nm nm" "q p rm" "s s s"}
+ .row .nm{grid-area:nm}.row .q{grid-area:q}.row .p{grid-area:p}.row .rm{grid-area:rm}
+ .row .sub{grid-area:s;flex-direction:row;justify-content:space-between;align-items:center}
+ .row .sub b{padding:0}
+}
+.add{margin:14px 0 4px}
+.total{background:var(--grad);color:#fff;border-radius:16px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.total span{font-weight:600}
+.total b{font-size:28px;line-height:1.1}
+.actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.help{text-align:center;color:var(--mut);font-size:12.5px;margin-top:10px}
+</style>
+<section id="v-nueva">
+  <div class="edit-bar hidden" id="editBar"><span id="editTxt"></span><button class="btn b-ghost" id="cancelEdit" style="min-height:36px;padding:6px 12px">Cancelar</button></div>
+  <div class="card">
+    <div class="st">Información general</div>
+    <div class="grid2">
+      <label class="f"><span>Nombre del paciente</span><input id="patient" list="dl-pat" placeholder="Ej: Juan Pérez" autocomplete="off"></label>
+      <label class="f"><span>Fecha de cotización</span><input id="qdate" type="date"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="st">Servicios y tratamientos <small id="catHint"></small></div>
+    <div id="rows"></div>
+    <button class="btn b-ghost b-block add" id="addRow">+ Agregar servicio</button>
+    <label class="f" style="margin-top:12px"><span>Notas (opcional, salen en el PDF)</span><textarea id="notes" rows="2" placeholder="Ej: Incluye radiografía panorámica"></textarea></label>
+  </div>
+  <div class="total"><span>Total estimado</span><b id="total">RD$ 0.00</b></div>
+  <div class="actions">
+    <button class="btn b-pri" id="saveBtn" disabled>Guardar</button>
+    <button class="btn b-ok" id="savePdfBtn" disabled>Guardar y ver PDF</button>
+  </div>
+  <p class="help">Los servicios que guardes aparecerán como sugerencia, con su precio, la próxima vez.</p>
+</section>
+
+<!-- ============ HISTORIAL ============ -->
+<style>
+.search{margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:14px;padding:12px 16px;box-shadow:0 6px 24px rgba(26,29,67,.06)}
+.stat small{color:var(--mut);font-size:12px}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.qc{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 6px 24px rgba(26,29,67,.06);border-left:4px solid var(--pri)}
+.qc-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.qc-h .num{font-size:12px;font-weight:600;color:var(--pri);background:var(--soft);padding:2px 8px;border-radius:6px}
+.qc-h .tot{font-weight:700;font-size:17px;white-space:nowrap}
+.qc .pt{font-weight:600;font-size:16px;margin:6px 0 2px}
+.qc .meta{color:var(--mut);font-size:13px}
+.qc .its{color:var(--mut);font-size:13px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qc-a{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.qc-a .btn{min-height:40px;padding:6px 8px;font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:40px 20px}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+</style>
+<section id="v-hist" class="hidden">
+  <div class="stats">
+    <div class="stat"><small>Cotizaciones</small><b id="stCount">0</b></div>
+    <div class="stat"><small>Monto cotizado</small><b id="stSum">RD$ 0.00</b></div>
+  </div>
+  <input class="search" id="hSearch" type="search" placeholder="Buscar por paciente, número o servicio">
+  <div id="hList"></div>
+</section>
+
+<!-- ============ CATÁLOGO DE SERVICIOS ============ -->
+<style>
+.newsv{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:10px;align-items:end}
+@media(max-width:560px){.newsv{grid-template-columns:minmax(0,1fr) 120px}.newsv .btn{grid-column:1/-1}}
+.sv{display:grid;grid-template-columns:minmax(0,1fr) 130px 44px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sv:last-child{border-bottom:0}
+.sv .n{font-weight:600}
+.sv .n small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.sv input{padding:9px 10px}
+</style>
+<section id="v-serv" class="hidden">
+  <div class="card">
+    <div class="st">Agregar servicio al catálogo</div>
+    <div class="newsv">
+      <label class="f"><span>Servicio</span><input id="nsName" placeholder="Ej: Resina compuesta"></label>
+      <label class="f"><span>Precio RD$</span><input id="nsPrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+      <button class="btn b-pri" id="nsAdd">Agregar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="st">Catálogo <small id="svCount"></small></div>
+    <input class="search" id="sSearch" type="search" placeholder="Buscar servicio">
+    <div id="sList"></div>
+  </div>
+</section>
+
+<!-- ============ AJUSTES ============ -->
+<style>
+.steps{padding-left:20px;color:var(--mut);font-size:14px}
+.steps li{margin:4px 0}
+.steps b{color:var(--ink)}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+</style>
+<section id="v-ajus" class="hidden">
+  <div class="card">
+    <div class="st">Datos del consultorio <small>salen en el PDF</small></div>
+    <div class="grid2">
+      <label class="f"><span>Nombre</span><input id="cName"></label>
+      <label class="f"><span>Teléfono</span><input id="cPhone" type="tel" placeholder="809-000-0000"></label>
+      <label class="f"><span>Dirección</span><input id="cAddr"></label>
+      <label class="f"><span>Validez (días)</span><input id="cValid" type="number" inputmode="numeric" min="1"></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="st">Respaldo de datos</div>
+    <p class="help" style="text-align:left;margin:0 0 12px">Todo se guarda en este dispositivo. Descarga un respaldo de vez en cuando, o para pasar los datos a otro celular.</p>
+    <div class="bk">
+      <button class="btn b-pri" id="expBtn">Descargar respaldo</button>
+      <button class="btn b-ghost" id="impBtn">Restaurar respaldo</button>
+    </div>
+    <input type="file" id="impFile" accept="application/json,.json" class="hidden">
+  </div>
+  <div class="card">
+    <div class="st">Instalar en el celular</div>
+    <button class="btn b-ok b-block hidden" id="installBtn" style="margin-bottom:12px">Instalar aplicación</button>
+    <ol class="steps">
+      <li><b>iPhone (Safari):</b> botón Compartir → «Agregar a pantalla de inicio».</li>
+      <li><b>Android (Chrome):</b> menú ⋮ → «Instalar aplicación» o «Agregar a pantalla principal».</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ NAVEGACIÓN INFERIOR ============ -->
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(26,29,67,.08)}
+nav .in{max-width:820px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;font-size:11.5px;font-weight:600;color:var(--mut);min-height:52px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--pri);background:var(--soft)}
+nav .badge:empty{display:none}
+nav .badge{font-size:10px;background:var(--pri);color:#fff;border-radius:8px;padding:0 6px;margin-left:2px}
+</style>
+<nav><div class="in">
+  <button data-v="nueva" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nueva</button>
+  <button data-v="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Historial<span class="badge" id="hBadge"></span></span></button>
+  <button data-v="serv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg>Servicios</button>
+  <button data-v="ajus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg>Ajustes</button>
+</div></nav>
+
+<!-- ============ MODALES, PDF Y AVISOS ============ -->
+<style>
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,14,30,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:640px){.modal{align-items:center}}
+.sheet{background:var(--card);border-radius:20px;width:100%;max-width:720px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.sheet-b{overflow:auto;padding:16px;background:#e9edf3}
+.sheet-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.dlg{background:var(--card);border-radius:18px;padding:22px;max-width:400px;width:100%}
+.dlg p{margin-bottom:16px}
+.dlg .bk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* Hoja de la cotización (siempre clara) */
+.doc{background:#fff;color:#1a1d43;font:13px/1.5 'Poppins',Arial,sans-serif;padding:34px;border-radius:6px;width:100%}
+.doc .dh{text-align:center;padding-bottom:16px;border-bottom:3px solid #1976a2;margin-bottom:18px}
+.doc .dh svg{width:44px;height:44px}
+.doc .dh h2{font-size:22px;margin-top:4px}
+.doc .dh p{color:#666;font-size:11.5px}
+.doc h3{text-align:center;font-size:16px;letter-spacing:.5px;margin-bottom:14px}
+.doc .info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;margin-bottom:14px;font-size:12.5px}
+.doc table{width:100%;border-collapse:collapse;font-size:12px}
+.doc th{background:#1976a2;color:#fff;padding:9px;text-align:left;border:1px solid #1976a2}
+.doc td{padding:9px;border:1px solid #ddd;vertical-align:top}
+.doc tr:nth-child(even) td{background:#f7f9fc}
+.doc .r{text-align:right;white-space:nowrap}.doc .c{text-align:center}
+.doc .dt{display:flex;justify-content:flex-end;margin:16px 0}
+.doc .dt div{background:linear-gradient(135deg,#1976a2,#6b5b95);color:#fff;padding:12px 26px;border-radius:8px;text-align:right}
+.doc .dt b{display:block;font-size:20px}
+.doc .nt{background:#f3f6fb;border-radius:6px;padding:10px 12px;font-size:12px;margin-bottom:10px;white-space:pre-wrap}
+.doc .df{text-align:center;color:#999;font-size:10.5px;border-top:1px solid #ddd;padding-top:10px;margin-top:24px}
+@media(max-width:600px){.sheet-b{padding:8px}.sheet-b .doc{padding:18px 12px}.sheet-b .doc table{font-size:11px}.sheet-b .doc th,.sheet-b .doc td{padding:6px 4px;width:auto!important}.sheet-b .doc .r{white-space:normal}}
+#pdfStage{position:fixed;left:-10000px;top:0;width:760px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1a1d43;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+@media print{
+  body{padding:0;background:#fff}
+  body>*:not(#preview){display:none!important}
+  #preview{position:static;background:#fff;padding:0;display:block}
+  .sheet{max-height:none;box-shadow:none;border-radius:0}
+  .sheet-b{padding:0;background:#fff;overflow:visible}
+  .sheet-f{display:none}
+}
+</style>
+<div class="modal hidden" id="preview" role="dialog" aria-modal="true" aria-label="Vista previa de la cotización">
+  <div class="sheet">
+    <div class="sheet-b"><div class="doc" id="docView"></div></div>
+    <div class="sheet-f">
+      <button class="btn b-ok" id="dlPdf">Descargar PDF</button>
+      <button class="btn b-pri hidden" id="shPdf">Compartir</button>
+      <button class="btn b-ghost" id="closePrev">Cerrar</button>
+    </div>
+  </div>
+</div>
+<div class="modal hidden" id="confirm" role="dialog" aria-modal="true">
+  <div class="dlg"><p id="cfTxt"></p><div class="bk"><button class="btn b-ghost" id="cfNo">Cancelar</button><button class="btn b-bad" id="cfYes">Eliminar</button></div></div>
+</div>
+<div id="pdfStage" aria-hidden="true"></div>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<datalist id="dl-serv"></datalist>
+<datalist id="dl-pat"></datalist>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const K = { q: 'dhr_quotes', s: 'dhr_services', n: 'dhr_seq', c: 'dhr_cfg' };
+const PDF_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+const TOOTH = '<svg width="44" height="44" viewBox="0 0 64 64"><path d="M20 8C12 8 8 14 8 21c0 7 4 10 5 17 1 8 2 18 7 18s5-14 12-14 7 14 12 14 6-10 7-18c1-7 5-10 5-17 0-7-4-13-12-13-5 0-8 3-12 3s-7-3-12-3z" fill="#1976a2"/></svg>';
+
+/* ---------- Almacenamiento ---------- */
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { toast('No se pudo guardar en este dispositivo'); return false; } };
+let quotes = load(K.q, []);
+let services = load(K.s, {});
+let seq = load(K.n, 0);
+let cfg = Object.assign({ name: 'Consultorio Dental HR', addr: 'Paseo de los Locutores #62, Santo Domingo, R.D.', phone: '', valid: 30 }, load(K.c, {}));
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- Utilidades ---------- */
+const nf = new Intl.NumberFormat('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = n => 'RD$ ' + nf.format(n || 0);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const key = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const fdate = s => { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return new Intl.DateTimeFormat('es-DO', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(y, m - 1, d)); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+let tT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(tT); tT = setTimeout(() => t.classList.add('hidden'), 2600); }
+function ask(msg, yesLabel = 'Eliminar') {
+  return new Promise(ok => {
+    $('#cfTxt').textContent = msg; $('#cfYes').textContent = yesLabel; $('#confirm').classList.remove('hidden');
+    const done = v => { $('#confirm').classList.add('hidden'); $('#cfYes').onclick = $('#cfNo').onclick = null; ok(v); };
+    $('#cfYes').onclick = () => done(true); $('#cfNo').onclick = () => done(false);
+  });
+}
+
+/* ---------- Navegación ---------- */
+const views = ['nueva', 'hist', 'serv', 'ajus'];
+function show(v) {
+  views.forEach(x => $('#v-' + x).classList.toggle('hidden', x !== v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'hist') renderHist();
+  if (v === 'serv') renderServ();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+
+/* ---------- Sugerencias (autocompletar) ---------- */
+function renderDatalists() {
+  const sv = Object.values(services).sort((a, b) => (b.uses || 0) - (a.uses || 0) || a.name.localeCompare(b.name));
+  $('#dl-serv').innerHTML = sv.map(s => `<option value="${esc(s.name)}">${esc(money(s.price))}</option>`).join('');
+  const pats = [...new Set(quotes.map(q => q.patient))].sort((a, b) => a.localeCompare(b));
+  $('#dl-pat').innerHTML = pats.map(p => `<option value="${esc(p)}"></option>`).join('');
+  $('#catHint').textContent = sv.length ? `${sv.length} en catálogo` : '';
+  $('#hBadge').textContent = quotes.length || '';
+}
+
+/* ---------- Formulario de cotización ---------- */
+const rowsEl = $('#rows');
+let editingId = null;
+
+function addRow(it = {}) {
+  const r = document.createElement('div');
+  r.className = 'row';
+  r.innerHTML = `
+    <label class="f nm"><span>Servicio</span><input class="i-name" list="dl-serv" placeholder="Escribe o elige un servicio" autocomplete="off"></label>
+    <label class="f q"><span>Cant.</span><input class="i-qty" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
+    <label class="f p"><span>Precio RD$</span><input class="i-price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+    <div class="f sub"><span>Subtotal</span><b class="i-sub">RD$ 0.00</b></div>
+    <button class="rm" type="button" aria-label="Quitar servicio">×</button>`;
+  r.querySelector('.i-name').value = it.name || '';
+  r.querySelector('.i-qty').value = it.qty || 1;
+  if (it.price !== undefined && it.price !== '') r.querySelector('.i-price').value = it.price;
+  rowsEl.appendChild(r);
+  refresh();
+  return r;
+}
+
+rowsEl.addEventListener('input', e => {
+  if (e.target.classList.contains('i-name')) {
+    const s = services[key(e.target.value)];
+    if (s) e.target.closest('.row').querySelector('.i-price').value = s.price;
+  }
+  refresh();
+});
+rowsEl.addEventListener('click', e => {
+  const b = e.target.closest('.rm'); if (!b) return;
+  if (rowsEl.children.length > 1) b.closest('.row').remove();
+  else { b.closest('.row').querySelectorAll('input').forEach(i => i.value = i.classList.contains('i-qty') ? 1 : ''); }
+  refresh();
+});
+$('#addRow').addEventListener('click', () => addRow().querySelector('.i-name').focus());
+$('#patient').addEventListener('input', refresh);
+
+function collect() {
+  return [...rowsEl.querySelectorAll('.row')].map(r => ({
+    name: r.querySelector('.i-name').value.trim(),
+    qty: Math.max(1, parseInt(r.querySelector('.i-qty').value) || 1),
+    price: r.querySelector('.i-price').value === '' ? null : Math.max(0, parseFloat(r.querySelector('.i-price').value) || 0)
+  })).filter(i => i.name && i.price !== null);
+}
+
+function refresh() {
+  let total = 0;
+  rowsEl.querySelectorAll('.row').forEach(r => {
+    const q = Math.max(1, parseInt(r.querySelector('.i-qty').value) || 1);
+    const p = parseFloat(r.querySelector('.i-price').value) || 0;
+    r.querySelector('.i-sub').textContent = money(q * p);
+    total += q * p;
+  });
+  $('#total').textContent = money(total);
+  const ok = $('#patient').value.trim() && collect().length;
+  $('#saveBtn').disabled = $('#savePdfBtn').disabled = !ok;
+}
+
+function resetForm() {
+  editingId = null;
+  $('#patient').value = ''; $('#qdate').value = today(); $('#notes').value = '';
+  rowsEl.innerHTML = ''; addRow();
+  $('#editBar').classList.add('hidden');
+  $('#saveBtn').textContent = 'Guardar';
+}
+
+function fillForm(q, asNew) {
+  editingId = asNew ? null : q.id;
+  $('#patient').value = q.patient; $('#qdate').value = asNew ? today() : q.date; $('#notes').value = q.notes || '';
+  rowsEl.innerHTML = ''; q.items.forEach(i => addRow(i));
+  $('#editBar').classList.toggle('hidden', asNew);
+  $('#editTxt').textContent = asNew ? '' : `Editando ${q.num}`;
+  $('#saveBtn').textContent = asNew ? 'Guardar' : 'Guardar cambios';
+  show('nueva');
+}
+$('#cancelEdit').addEventListener('click', resetForm);
+
+function learn(items) {
+  items.forEach(i => {
+    const k = key(i.name), old = services[k];
+    services[k] = { name: old ? old.name : i.name, price: i.price, uses: (old?.uses || 0) + 1, upd: Date.now() };
+  });
+  store(K.s, services);
+}
+
+function saveQuote() {
+  const patient = $('#patient').value.trim(), items = collect();
+  if (!patient || !items.length) { toast('Escribe el paciente y al menos un servicio con precio'); return null; }
+  const data = { patient, date: $('#qdate').value || today(), items, notes: $('#notes').value.trim(), total: items.reduce((a, i) => a + i.qty * i.price, 0) };
+  let q;
+  if (editingId && (q = quotes.find(x => x.id === editingId))) {
+    Object.assign(q, data, { upd: Date.now() });
+  } else {
+    seq = Math.max(seq, ...quotes.map(x => parseInt(String(x.num).replace(/\D/g, '')) || 0)) + 1;
+    q = { id: uid(), num: 'COT-' + String(seq).padStart(4, '0'), created: Date.now(), ...data };
+    quotes.unshift(q);
+    store(K.n, seq);
+  }
+  if (!store(K.q, quotes)) return null;
+  learn(items);
+  renderDatalists();
+  toast(`${q.num} guardada`);
+  resetForm();
+  return q;
+}
+$('#saveBtn').addEventListener('click', saveQuote);
+$('#savePdfBtn').addEventListener('click', () => { const q = saveQuote(); if (q) openPreview(q); });
+
+/* ---------- Historial ---------- */
+$('#hSearch').addEventListener('input', renderHist);
+function renderHist() {
+  const term = key($('#hSearch').value);
+  const list = quotes.filter(q => !term || key(q.patient).includes(term) || key(q.num).includes(term) || q.items.some(i => key(i.name).includes(term)));
+  $('#stCount').textContent = quotes.length;
+  $('#stSum').textContent = money(quotes.reduce((a, q) => a + q.total, 0));
+  $('#hList').innerHTML = list.length ? list.map(q => `
+    <article class="qc" data-id="${esc(q.id)}">
+      <div class="qc-h"><span class="num">${esc(q.num)}</span><span class="tot">${esc(money(q.total))}</span></div>
+      <div class="pt">${esc(q.patient)}</div>
+      <div class="meta">${esc(fdate(q.date))} · ${q.items.length} servicio${q.items.length === 1 ? '' : 's'}</div>
+      <div class="its">${esc(q.items.map(i => i.name).join(', '))}</div>
+      <div class="qc-a">
+        <button class="btn b-ok" data-a="pdf">PDF</button>
+        <button class="btn b-ghost" data-a="edit">Editar</button>
+        <button class="btn b-ghost" data-a="dup">Copiar</button>
+        <button class="btn b-bad" data-a="del">Borrar</button>
+      </div>
+    </article>`).join('')
+    : `<div class="empty"><b>${quotes.length ? 'Sin resultados' : 'Aún no hay cotizaciones'}</b>${quotes.length ? 'Prueba con otro nombre o servicio.' : 'Las que guardes aparecerán aquí.'}</div>`;
+}
+$('#hList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const q = quotes.find(x => x.id === b.closest(".qc").dataset.id); if (!q) return;
+  const a = b.dataset.a;
+  if (a === 'pdf') openPreview(q);
+  if (a === 'edit') fillForm(q, false);
+  if (a === 'dup') { fillForm(q, true); toast('Copia lista: cambia el paciente si hace falta'); }
+  if (a === 'del' && await ask(`¿Eliminar ${q.num} de ${q.patient}? No se puede deshacer.`)) {
+    quotes = quotes.filter(x => x.id !== q.id); store(K.q, quotes);
+    if (editingId === q.id) resetForm();
+    renderDatalists(); renderHist(); toast('Cotización eliminada');
+  }
+});
+
+/* ---------- Catálogo de servicios ---------- */
+$('#sSearch').addEventListener('input', renderServ);
+function renderServ() {
+  const term = key($('#sSearch').value);
+  const all = Object.entries(services).sort((a, b) => a[1].name.localeCompare(b[1].name));
+  const list = all.filter(([k]) => !term || k.includes(term));
+  $('#svCount').textContent = all.length ? `${all.length} servicio${all.length === 1 ? '' : 's'}` : '';
+  $('#sList').innerHTML = list.length ? list.map(([k, s]) => `
+    <div class="sv" data-k="${esc(k)}">
+      <div class="n">${esc(s.name)}<small>Usado ${s.uses || 0} ${s.uses === 1 ? 'vez' : 'veces'}</small></div>
+      <input type="number" inputmode="decimal" min="0" step="0.01" value="${esc(s.price)}" aria-label="Precio de ${esc(s.name)}">
+      <button class="rm" aria-label="Eliminar ${esc(s.name)}">×</button>
+    </div>`).join('')
+    : `<div class="empty"><b>${all.length ? 'Sin resultados' : 'Catálogo vacío'}</b>${all.length ? '' : 'Agrega servicios aquí o se guardarán solos al guardar una cotización.'}</div>`;
+}
+$('#sList').addEventListener('change', e => {
+  if (e.target.tagName !== 'INPUT') return;
+  const k = e.target.closest('.sv').dataset.k; if (!services[k]) return;
+  services[k].price = Math.max(0, parseFloat(e.target.value) || 0); services[k].upd = Date.now();
+  store(K.s, services); renderDatalists(); toast('Precio actualizado');
+});
+$('#sList').addEventListener('click', async e => {
+  const b = e.target.closest('.rm'); if (!b) return;
+  const k = b.closest('.sv').dataset.k;
+  if (await ask(`¿Quitar «${services[k].name}» del catálogo? Las cotizaciones ya guardadas no cambian.`, 'Quitar')) {
+    delete services[k]; store(K.s, services); renderDatalists(); renderServ();
+  }
+});
+$('#nsAdd').addEventListener('click', () => {
+  const name = $('#nsName').value.trim(), price = parseFloat($('#nsPrice').value);
+  if (!name || isNaN(price)) { toast('Escribe el nombre y el precio'); return; }
+  const k = key(name);
+  services[k] = { name: services[k]?.name || name, price: Math.max(0, price), uses: services[k]?.uses || 0, upd: Date.now() };
+  store(K.s, services); renderDatalists(); renderServ();
+  $('#nsName').value = ''; $('#nsPrice').value = ''; $('#nsName').focus();
+  toast('Servicio guardado');
+});
+
+/* ---------- Descargas (funciona como app y dentro de la vista previa) ---------- */
+let dlP = null;
+const dlCap = () => dlP || (dlP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null));
+dlCap();
+async function saveFile(blob, name) {
+  const d = await dlCap();
+  if (d) { await d.save({ filename: name, data: blob }); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+}
+
+/* ---------- Ajustes ---------- */
+const cfgFields = { cName: 'name', cAddr: 'addr', cPhone: 'phone', cValid: 'valid' };
+Object.entries(cfgFields).forEach(([id, f]) => {
+  const el = $('#' + id); el.value = cfg[f];
+  el.addEventListener('change', () => { cfg[f] = f === 'valid' ? Math.max(1, parseInt(el.value) || 30) : el.value.trim(); el.value = cfg[f]; store(K.c, cfg); toast('Datos guardados'); });
+});
+
+$('#expBtn').addEventListener('click', () => {
+  const data = { app: 'dental-hr', version: 1, exported: new Date().toISOString(), quotes, services, seq, cfg };
+  saveFile(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), `respaldo-dental-hr-${today()}.json`).catch(() => toast('No se descargó el respaldo'));
+});
+$('#impBtn').addEventListener('click', () => $('#impFile').click());
+$('#impFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'dental-hr' || !Array.isArray(d.quotes)) throw 0;
+    if (!await ask(`El respaldo tiene ${d.quotes.length} cotizaciones. Se agregarán las que no estén ya en este dispositivo.`, 'Restaurar')) return;
+    const ids = new Set(quotes.map(q => q.id));
+    const add = d.quotes.filter(q => q && q.id && !ids.has(q.id) && Array.isArray(q.items));
+    quotes = [...quotes, ...add].sort((a, b) => (b.created || 0) - (a.created || 0));
+    Object.entries(d.services || {}).forEach(([k, s]) => { if (!services[k] && s && s.name) services[k] = s; });
+    seq = Math.max(seq, d.seq || 0);
+    if (d.cfg) { cfg = Object.assign(cfg, d.cfg); Object.entries(cfgFields).forEach(([id, fk]) => $('#' + id).value = cfg[fk]); store(K.c, cfg); }
+    store(K.q, quotes); store(K.s, services); store(K.n, seq);
+    renderDatalists(); toast(`${add.length} cotizaciones restauradas`);
+  } catch { toast('Ese archivo no es un respaldo válido'); }
+});
+
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').classList.remove('hidden'); });
+$('#installBtn').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#installBtn').classList.add('hidden'); });
+
+/* ---------- PDF ---------- */
+function docHTML(q) {
+  return `
+    <div class="dh">${TOOTH}<h2>${esc(cfg.name)}</h2><p>${esc(cfg.addr)}${cfg.phone ? ' · Tel. ' + esc(cfg.phone) : ''}</p></div>
+    <h3>COTIZACIÓN DENTAL</h3>
+    <div class="info">
+      <div><b>Paciente:</b> ${esc(q.patient)}</div>
+      <div><b>No.:</b> ${esc(q.num)}</div>
+      <div><b>Fecha:</b> ${esc(fdate(q.date))}</div>
+    </div>
+    <table>
+      <thead><tr><th>Tratamiento</th><th class="c" style="width:56px">Cant.</th><th class="r" style="width:110px">Costo unit.</th><th class="r" style="width:110px">Subtotal</th></tr></thead>
+      <tbody>${q.items.map(i => `<tr><td>${esc(i.name)}</td><td class="c">${i.qty}</td><td class="r">${esc(money(i.price))}</td><td class="r">${esc(money(i.qty * i.price))}</td></tr>`).join('')}</tbody>
+    </table>
+    <div class="dt"><div>Total estimado<b>${esc(money(q.total))}</b></div></div>
+    ${q.notes ? `<div class="nt"><b>Notas:</b> ${esc(q.notes)}</div>` : ''}
+    <div class="df">Cotización válida por ${esc(cfg.valid)} días a partir de la fecha de emisión.<br>${esc(cfg.name)} · ${esc(q.num)}</div>`;
+}
+
+let current = null, libP = null;
+const lib = () => libP || (libP = new Promise((ok, ko) => {
+  if (window.html2pdf) return ok(window.html2pdf);
+  const s = document.createElement('script'); s.src = PDF_LIB;
+  s.onload = () => ok(window.html2pdf); s.onerror = () => { libP = null; ko(new Error('lib')); };
+  document.head.appendChild(s);
+}));
+const fileName = q => `Cotizacion_${q.num}_${q.patient.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '')}.pdf`;
+
+async function makePdf(q) {
+  const h2p = await lib();
+  const stage = $('#pdfStage');
+  stage.innerHTML = `<div class="doc">${docHTML(q)}</div>`;
+  try {
+    return await h2p().set({
+      margin: [10, 10, 12, 10], filename: fileName(q),
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
+      jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' }
+    }).from(stage.firstElementChild).outputPdf('blob');
+  } finally { stage.innerHTML = ''; }
+}
+
+function openPreview(q) {
+  current = q;
+  $('#docView').innerHTML = docHTML(q);
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.pdf', { type: 'application/pdf' })] }));
+  $('#shPdf').classList.toggle('hidden', !canShare);
+  $('#preview').classList.remove('hidden');
+  lib().catch(() => {});
+}
+function closePreview() { $('#preview').classList.add('hidden'); current = null; }
+$('#closePrev').addEventListener('click', closePreview);
+$('#preview').addEventListener('click', e => { if (e.target.id === 'preview') closePreview(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closePreview(); $('#confirm').classList.add('hidden'); } });
+
+async function busy(btn, fn) {
+  const t = btn.textContent; btn.disabled = true; btn.textContent = 'Generando…';
+  try { await fn(); } finally { btn.disabled = false; btn.textContent = t; }
+}
+$('#dlPdf').addEventListener('click', e => busy(e.currentTarget, async () => {
+  if (!current) return;
+  try {
+    let blob;
+    try { blob = await makePdf(current); } catch { throw new Error('lib'); }
+    await saveFile(blob, fileName(current)).catch(() => toast('No se descargó el PDF'));
+  } catch { toast('Sin internet para crear el PDF: usa «Guardar como PDF» al imprimir'); setTimeout(() => window.print(), 600); }
+}));
+$('#shPdf').addEventListener('click', e => busy(e.currentTarget, async () => {
+  if (!current) return;
+  try {
+    const blob = await makePdf(current);
+    const file = new File([blob], fileName(current), { type: 'application/pdf' });
+    await navigator.share({ files: [file], title: `Cotización ${current.num}`, text: `Cotización dental para ${current.patient}` });
+  } catch (err) { if (err && err.name !== 'AbortError') toast('No se pudo compartir; prueba «Descargar PDF»'); }
+}));
+
+/* ---------- Inicio ---------- */
+resetForm();
+renderDatalists();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
