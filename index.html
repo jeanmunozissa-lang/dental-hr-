@@ -191,8 +191,9 @@ main{max-width:820px;margin:0 auto;padding:18px 16px}
     </div>
     <input type="file" id="impFile" accept="application/json,.json" class="hidden">
   </div>
-  <div class="card">
+  <div class="card" id="installCard">
     <div class="st">Instalar en el celular</div>
+    <a class="btn b-pri b-block" id="apkLink" href="https://github.com/jeanmunozissa-lang/dental-hr-/releases/latest/download/DentalHR.apk" style="margin-bottom:12px;text-decoration:none">Descargar app para Android (APK)</a>
     <button class="btn b-ok b-block hidden" id="installBtn" style="margin-bottom:12px">Instalar aplicación</button>
     <ol class="steps">
       <li><b>iPhone (Safari):</b> botón Compartir → «Agregar a pantalla de inicio».</li>
@@ -520,7 +521,10 @@ $('#nsAdd').addEventListener('click', () => {
 let dlP = null;
 const dlCap = () => dlP || (dlP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null));
 dlCap();
+const APP = window.DentalHRApp || null;
+const toB64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
 async function saveFile(blob, name) {
+  if (APP) { APP.saveFile(await toB64(blob), name, blob.type || 'application/octet-stream'); return; }
   const d = await dlCap();
   if (d) { await d.save({ filename: name, data: blob }); return; }
   const a = document.createElement('a');
@@ -608,7 +612,7 @@ async function makePdf(q) {
 function openPreview(q) {
   current = q;
   $('#docView').innerHTML = docHTML(q);
-  const canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.pdf', { type: 'application/pdf' })] }));
+  const canShare = !!APP || !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.pdf', { type: 'application/pdf' })] }));
   $('#shPdf').classList.toggle('hidden', !canShare);
   $('#preview').classList.remove('hidden');
   lib().catch(() => {});
@@ -634,12 +638,14 @@ $('#shPdf').addEventListener('click', e => busy(e.currentTarget, async () => {
   if (!current) return;
   try {
     const blob = await makePdf(current);
+    if (APP) { APP.shareFile(await toB64(blob), fileName(current), 'application/pdf'); return; }
     const file = new File([blob], fileName(current), { type: 'application/pdf' });
     await navigator.share({ files: [file], title: `Cotización ${current.num}`, text: `Cotización dental para ${current.patient}` });
   } catch (err) { if (err && err.name !== 'AbortError') toast('No se pudo compartir; prueba «Descargar PDF»'); }
 }));
 
 /* ---------- Inicio ---------- */
+if (APP) $('#installCard').classList.add('hidden');
 resetForm();
 renderDatalists();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
