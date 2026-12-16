@@ -602,7 +602,7 @@ async function makePdf(q) {
     return await h2p().set({
       margin: [10, 10, 12, 10], filename: fileName(q),
       image: { type: 'jpeg', quality: 0.96 },
-      html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 800 },
       jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' }
     }).from(stage.firstElementChild).outputPdf('blob');
